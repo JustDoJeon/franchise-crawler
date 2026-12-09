@@ -1,10 +1,8 @@
-FROM gradle:8.9-jdk17 AS builder
+FROM gradle:8.14-jdk17 AS build
 WORKDIR /app
 COPY . .
-RUN gradle bootJar -x test --no-daemon
-
-FROM eclipse-temurin:17-jre-jammy
+RUN gradle bootJar --no-daemon
+FROM eclipse-temurin:17-jre
 WORKDIR /app
-COPY --from=builder /app/build/libs/*.jar app.jar
-EXPOSE 8080
+COPY --from=build /app/build/libs/*.jar app.jar
 CMD ["java", "-jar", "app.jar"]
